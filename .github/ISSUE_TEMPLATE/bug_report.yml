@@ -1,0 +1,72 @@
+name: Bug report
+description: Something in Flow-Say doesn't work as the manual says it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Leave out anything secret, and check that what you paste shows no user name, computer name or folder you'd rather keep to yourself, nor the names of the people Flow-Say keeps unless they're what goes wrong.
+        A security hole goes to the repository's **Security** tab (**Report a vulnerability**), not here.
+  - type: input
+    id: version
+    attributes:
+      label: Flow-Say's version
+      description: From `say --flow-say-version`.
+      placeholder: "0.1.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - macOS
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: The system's version, and the chip
+      placeholder: "macOS 27.2 on Apple silicon; Windows 11 x64; Ubuntu 24.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How Flow-Say was installed
+      options:
+        - flowapp, in a Flow tab
+        - Flow's Settings → Apps
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: voice
+    attributes:
+      label: The voice, and any pack
+      placeholder: "af_heart; jf_alpha; zf_001 from flow-say-zh; a blend"
+  - type: textarea
+    id: steps
+    attributes:
+      label: The command that shows it
+      description: What you typed, with its words and flags.
+      placeholder: |
+        say -v bm_george "Hello there."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: What it printed, or what you heard. For a word said wrongly, how it should sound.
+    validations:
+      required: true

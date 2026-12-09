@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Flow-Say's manual
+    url: https://github.com/arcanii/Flow-Say#readme
+    about: What say does, its flags, its voices and its packs.
+  - name: Downloads and release notes
+    url: https://github.com/arcanii/Flow-releases/releases
+    about: Flow-Say's releases, installed with flowapp.
+  - name: Flow itself
+    url: https://github.com/arcanii/Flow-Terminal/issues
+    about: A problem with Flow, flowapp or Flow's assistant rather than with say.

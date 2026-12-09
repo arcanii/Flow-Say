@@ -1,0 +1,30 @@
+name: Feature request
+description: Something Flow-Say could do, or do better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. [DESIGN.md](https://github.com/arcanii/Flow-Say/blob/master/DESIGN.md) has what's built and what's planned, so look there first. A feature that's agreed gets its design there before it's built.
+  - type: textarea
+    id: want
+    attributes:
+      label: What you'd like Flow-Say to do
+      description: Say it as what you'd type or hear, not how it would be built.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What it's for, and what you do today without it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: systems
+    attributes:
+      label: Where you'd use it
+      options:
+        - label: macOS
+        - label: Windows
+        - label: Linux

@@ -1,0 +1,5 @@
+# The page and the skill go into every system's download as they're checked
+# out, and Git for Windows checks text out with CRLF: kept LF, Windows'
+# download carries the same files as the Mac's and Linux's.
+man/*.1 text eol=lf
+skills/**/*.md text eol=lf

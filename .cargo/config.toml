@@ -1,0 +1,8 @@
+# On Windows the programs link the C runtime into themselves, so say.exe
+# starts on a PC without Microsoft's Visual C++ runtime, and loads none
+# before ONNX Runtime does: onnxruntime.dll then takes the copy the download
+# carries beside it in lib\ (model.rs, look_beside). scripts\app-release.ps1
+# sets its own flags for the release build, which take the place of these,
+# and passes the same.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

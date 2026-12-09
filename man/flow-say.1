@@ -1,0 +1,448 @@
+.Dd December 6, 2026
+.Dt FLOW-SAY 1
+.Os flow-say
+.Sh NAME
+.Nm flow-say ,
+.Nm say
+.Nd speak text in Kokoro's voices
+.Sh SYNOPSIS
+.Nm
+.Op Fl v Ar voice
+.Op Fl r Ar rate
+.Op Fl o Ar out.wav
+.Op Fl f Ar file | Ar text ...
+.Nm
+.Fl v Cm \(aq?\(aq
+.Nm
+.Fl \-person Ar name
+.Op Fl \-said Ar sound
+.Op Fl v Ar voice
+.Op Fl r Ar rate
+.Nm
+.Fl \-who | \-people | \-forget Ar name
+.Nm
+.Fl \-setup | \-ready | \-hello
+.Nm
+.Fl \-speech\-dispatcher
+.Op Cm on | off
+.Nm
+.Fl \-speech\-dispatcher\-module
+.Op Ar config
+.Sh DESCRIPTION
+.Nm
+speaks the text given, or a file's, or standard input's, in the voices of
+Kokoro, an open model of speech that the program runs itself.
+It reads the flags of the Mac's own
+.Nm say
+as that one reads them: a flag may stand among the words, its value
+attached or next
+.Pf ( Fl v Ns Ar voice ,
+.Fl \-voice Ns = Ns Ar voice ) ,
+the last of one given twice counts, and
+.Fl \-
+ends them.
+.Pp
+Its five Japanese voices
+.Pf ( Li jf_alpha ,
+.Li jf_gongitsune ,
+.Li jf_nezumi ,
+.Li jf_tebukuro ,
+.Li jm_kumo )
+read Japanese text, kanji and kana, numbers among it.
+The first time one speaks, it fetches the dictionary Japanese is read with,
+UniDic as lindera builds it (46 MB, 199 MB once it's unpacked), from
+lindera's release on GitHub, checked as Kokoro's files are.
+A word in Latin letters is spelled out, as an acronym is.
+.Pp
+Its eight Mandarin voices
+.Pf ( Li zf_xiaobei ,
+.Li zf_xiaoni ,
+.Li zf_xiaoxiao ,
+.Li zf_xiaoyi ,
+.Li zm_yunjian ,
+.Li zm_yunxi ,
+.Li zm_yunxia ,
+.Li zm_yunyang )
+read Chinese text, numbers, dates and percentages among it, with nothing
+to fetch: its words are found with jieba's dictionary and read in pinyin
+with pypinyin's, both carried in the program.
+A word in Latin letters is said in English.
+.Pp
+A pack adds a model's voices: flow-say-zh, installed beside it by
+.Ql flowapp install flow-say-zh ,
+adds Kokoro v1.1-zh's 103, 100 in Mandarin
+.Pf ( Li zf_001
+to
+.Li zm_100 )
+and three in English
+.Pf ( Li af_maple ,
+.Li af_sol ,
+.Li bf_vale ) .
+Its model (380 MB) is fetched the first time one of them speaks.
+A blend is of one model's voices: v1.0's, or one pack's.
+.Pp
+A text can be timed.
+.Ql [[slnc 500]]
+among its words is a silence of 500 milliseconds, as the Mac's own
+.Nm say
+reads it.
+.Ql [[beat 1000]]
+puts each piece after it, as its commas and stops cut it, on a beat of its
+own 1000 milliseconds after the one before, until
+.Ql [[beat 0]] ;
+a piece too long for its beat is spoken faster to fit.
+.Pp
+Each sentence is made while the one before it plays, so a long text starts
+speaking at once.
+One
+.Nm
+speaks at a time: another waits for it to finish, so the user's own and the
+assistant's never talk over each other.
+Ctrl+C stops it.
+.Pp
+The program goes by two names.
+.Nm say
+is the name scripts know; on the Mac the system's own
+.Nm say
+comes first on the PATH unless
+.Ql flowapp first say
+puts this one ahead.
+.Nm flow-say
+always means this one.
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl v Ar voice , Fl \-voice Ns = Ns Ar voice
+The voice, by Kokoro's name in any case
+.Pf ( Cm af_heart ,
+.Cm bm_george ) .
+.Fl v Cm \(aq?\(aq
+lists them.
+A voice can be a blend of several:
+.Cm af_heart+af_nicole
+for equal parts, or
+.Cm af_heart:70+af_nicole:30
+for the shares given, any numbers above nothing taken as parts of their
+sum.
+A blend speaks the language of the voice named first.
+Without
+.Fl v ,
+the person now's own voice is used, else
+.Cm af_heart .
+.It Fl r Ar rate , Fl \-rate Ns = Ns Ar rate
+Words a minute, 175 being Kokoro's own pace, within 88 to 350.
+Without it, the person now's own rate, else 175.
+.It Fl o Ar out.wav , Fl \-output\-file Ns = Ns Ar out.wav
+Writes the speech to a WAV (24 kHz, one channel, 16-bit) and plays nothing.
+.It Fl f Ar file , Fl \-input\-file Ns = Ns Ar file
+Speaks the file's text;
+.Ql \-
+is standard input.
+.It Fl v Cm \(aq?\(aq
+Lists the 54 voices, then each installed pack's, a line each, as the Mac's
+.Ql say \-v \(aq?\(aq
+lists its own: the name, its language as a locale, and a line in that
+language to try it by.
+They're listed before any model is fetched.
+.It Fl \-person Ar name
+Says who's at the computer now, adding them if they're new, and keeps the
+.Fl \-said ,
+.Fl v
+and
+.Fl r
+given with it as theirs.
+A name keeps its first spelling, whatever its case later.
+.It Fl \-said Ar sound
+How the person's name sounds, with
+.Fl \-person :
+a respelling
+.Pq Ql Meeka
+or IPA between slashes
+.Pq Ql /m\[u02C8]i\[u02D0]k\[u0259]/ .
+Wherever the name is in the text, it's spoken that way.
+.It Fl \-who
+Writes the person now, with how their name sounds where that's given:
+.Ql Mika (said Meeka) .
+With nobody set it writes nothing and exits 1.
+.It Fl \-people
+Writes everyone, a line each, the person now marked with
+.Ql * ,
+with their own voice and rate.
+.It Fl \-forget Ar name
+Takes someone off the list.
+.It Fl \-setup
+Fetches Kokoro's files now, then each installed pack's model, and at a
+terminal with nobody set asks how to address you, as the first time does.
+.It Fl \-ready
+Exits 0 where Kokoro's own files are fetched and checked, and otherwise says
+how much is left to fetch and exits 1.
+.It Fl \-hello
+Introduces itself, as
+.Xr flowapp 1
+has it do once it's installed: at a terminal, it greets you aloud by
+name as Flow, in one of a few greetings chosen at random, one of them by
+the time of day, such as
+.Dq Good afternoon, Mika. I am Flow.
+It first asks whether to fetch the voice where it isn't fetched yet, and
+how to address you where nobody is set.
+Elsewhere it says nothing.
+.It Fl \-speech\-dispatcher Cm on
+On Linux, makes
+.Nm
+a voice that Orca, and any other app speaking through speech-dispatcher,
+can speak in (see
+.Sx SPEECH-DISPATCHER ) ,
+asking at a terminal before each step.
+.It Fl \-speech\-dispatcher Cm off
+Takes away what
+.Cm on
+wrote, each file only where it's still as written.
+.It Fl \-speech\-dispatcher
+Says what's set up, and exits 1 where it isn't.
+.It Fl \-speech\-dispatcher\-module Op Ar config
+Speaks speech-dispatcher's protocol for its output modules on standard
+input and output, as speech-dispatcher runs it, the configuration file it
+gives left unread.
+It's for speech-dispatcher, not for people.
+.It Fl \-version , Fl \-flow\-say\-version
+Writes the version.
+.It Fl \-help
+Writes the flags.
+.El
+.Sh THE FIRST TIME
+The first time
+.Nm
+speaks, it fetches Kokoro's model (325 MB) and voices (28 MB) from
+kokoro-onnx's release on GitHub, each checked against the size and SHA-256
+the program carries, a line said for each and how far it's got.
+A fetch stopped part way is taken up again from where it stopped.
+.Pp
+At a terminal, speaking aloud, it also asks how to address you while it
+fetches.
+Once the files are here it says hello by that name and asks whether it
+sounded right: press Enter if it did, or type it the way it sounds, and it
+says it again.
+Pressing Enter at the first question skips it, and it isn't asked again.
+Elsewhere (a script, a pipe, the assistant) nothing is asked.
+.Sh SPEECH-DISPATCHER
+On Linux, Orca and other apps speak through speech-dispatcher, whose own
+voice is espeak-ng's.
+.Ql flow-say \-\-speech\-dispatcher on
+offers Kokoro's voices in its place, asking before each step:
+.Bl -enum
+.It
+where Kokoro's files aren't here yet, whether to fetch them;
+.It
+whether to write
+.Pa ~/.local/libexec/speech-dispatcher-modules/sd_flow-say ,
+a script that runs
+.Nm
+as speech-dispatcher's output module
+.Ql flow-say ,
+which speech-dispatcher then offers beside espeak-ng: in Orca's
+Preferences (Speech, Speech synthesizer), or as
+.Ql spd-say \-o flow-say ;
+.It
+whether to speak the languages Kokoro speaks through it in every app,
+which writes
+.Pa ~/.config/speech-dispatcher/speechd.conf :
+the system's settings included, and each of those languages sent to
+.Ql flow-say ,
+the rest left with espeak-ng.
+Where that file is your own already, it's left as it is, and the lines
+to add are written;
+.It
+whether to restart speech-dispatcher, which finds a module only when it
+starts.
+Orca starts it again by itself.
+.El
+.Pp
+Nothing outside your home is written.
+The module loads Kokoro at the first message and keeps it, speaks each
+message as soon as its first sentence is made, and stops at once when
+it's told to.
+It follows speech-dispatcher's rate (Kokoro's speed from half to twice its
+own), volume, language and voice by name; Kokoro has no pitch.
+Without a voice named, it speaks in the person now's own where that's in
+the language asked, else in that language's best graded:
+.Li af_heart ,
+.Li bf_emma ,
+.Li ef_dora ,
+.Li ff_siwis ,
+.Li hf_alpha ,
+.Li if_sara ,
+.Li jf_alpha ,
+.Li pf_dora
+or
+.Li zf_xiaobei .
+Names on the list are said as they sound, and
+.Ql [[ ]]
+among the words is read as words, not as a command.
+It lists and speaks only voices whose files are here, and fetches nothing:
+a Japanese voice once UniDic is fetched, a pack's once its model is.
+It doesn't wait for another
+.Nm
+to finish, nor one for it.
+.Sh ON THE MAC
+What the Mac's own
+.Nm say
+does and this one doesn't is handed to
+.Pa /usr/bin/say
+with exactly the same arguments, so scripts written for it keep working
+with this one first on the PATH:
+.Bl -bullet
+.It
+a voice Kokoro hasn't, as
+.Ql \-v Samantha ;
+.It
+with no
+.Fl v ,
+an
+.Fl o
+that isn't a
+.Pa .wav ,
+as
+.Ql \-o out.aiff ;
+.It
+the flags of its own this one doesn't take:
+.Fl a ,
+.Fl i ,
+.Fl n ,
+.Fl \-progress ,
+.Fl \-file\-format ,
+.Fl \-data\-format ,
+.Fl \-channels ,
+.Fl \-bit\-rate
+and
+.Fl \-quality .
+.El
+.Pp
+A blend never is, and one of Kokoro's voices with an
+.Fl o
+that isn't a
+.Pa .wav
+is an error.
+On Windows and Linux, which have no
+.Nm say
+of their own, each of these is an error.
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev FLOW_SAY_HOME
+A folder holding the program's parts and files in place of those beside it
+or in flowapp's folder, for a build being tried, and in its
+.Pa packs/
+the packs, each a folder of its name with its model in its
+.Pa kokoro/ .
+.It Ev FLOW_SAY_FETCH_FROM
+A server on this computer
+.Pq Li http://127.0.0.1: Ns Ar port Ns Li /
+to fetch Kokoro's files and UniDic from in place of GitHub, for trying the
+first time.
+Anywhere else is refused, and the files are checked either way.
+.El
+.Sh FILES
+In flowapp's folder for the app,
+.Pa apps/flow-say/ ,
+beside its versions, so an upgrade keeps them and
+.Ql flowapp remove flow-say
+takes them away:
+.Bl -tag -width Ds
+.It Pa kokoro/kokoro-v1.0.onnx , Pa kokoro/voices-v1.0.bin
+Kokoro's model and voices, fetched the first time.
+.It Pa lindera-unidic-6.2.0/
+UniDic, fetched and unpacked the first time a Japanese voice speaks.
+.It Pa ../flow-say-zh/kokoro/
+A pack's model and voices, beside the pack's own versions, fetched the
+first time one of its voices speaks.
+.It Pa people.json
+The people it talks to, the person now, and how each one's name sounds.
+Their names go nowhere but this file.
+.It Pa speaking.lock , Pa fetching.lock
+Held while one speaks, and while one fetches; the system lets them go
+however the program ends.
+.El
+.Pp
+In your home, written by
+.Ql flow-say \-\-speech\-dispatcher on
+and taken away by
+.Cm off :
+.Bl -tag -width Ds
+.It Pa ~/.local/libexec/speech-dispatcher-modules/sd_flow-say
+The script speech-dispatcher runs as its module
+.Ql flow-say .
+.It Pa ~/.config/speech-dispatcher/speechd.conf
+speech-dispatcher's settings: the system's, and the languages
+.Nm
+speaks.
+.El
+.Sh EXIT STATUS
+.Ex -std
+It's 1 where fetching failed, for a voice it doesn't know, with nothing to
+say, and for a flag it doesn't know, which also writes the usage line.
+Handed to the Mac's
+.Nm say ,
+the exit status is that one's.
+.Sh EXAMPLES
+Speak, then write the same to a file in a British voice, a little slower:
+.Bd -literal -offset indent
+flow-say "The build is done."
+flow-say -v bm_george -r 150 -o done.wav "The build is done."
+.Ed
+.Pp
+Say who's at the computer, and how their name sounds:
+.Bd -literal -offset indent
+flow-say --person Mika --said Meeka
+flow-say "Mika, the tests passed."
+.Ed
+.Pp
+Speak Japanese:
+.Bd -literal -offset indent
+flow-say -v jf_alpha "ビルドが終わりました。"
+.Ed
+.Pp
+Speak Mandarin:
+.Bd -literal -offset indent
+flow-say -v zf_xiaoxiao "构建完成了。"
+.Ed
+.Pp
+Count to ten in ten seconds, then pause for ten:
+.Bd -literal -offset indent
+flow-say "[[beat 1000]] 1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+flow-say "Waiting ten seconds. [[slnc 10000]] Done."
+.Ed
+.Pp
+Read a file aloud in a blend of two voices:
+.Bd -literal -offset indent
+flow-say -v af_heart:70+af_nicole:30 -f notes.txt
+.Ed
+.Pp
+On Linux, be Orca's voice, then hear it through speech-dispatcher:
+.Bd -literal -offset indent
+flow-say --speech-dispatcher on
+spd-say -o flow-say "Orca speaks in Kokoro's voices now."
+.Ed
+.Sh SEE ALSO
+.Xr orca 1 ,
+.Xr spd-say 1 ,
+.Xr speech-dispatcher 1 .
+.Pp
+On the Mac,
+.Ql man say
+shows the system's own
+.Nm say ,
+whose pages come first.
+.Pp
+Flow-Say's skill lets Flow's assistant speak: in Settings' Skills it's
+.Ql flow-say:say ,
+off until turned on.
+.Sh LICENSES
+Flow-Say is MIT or Apache-2.0, at your choice.
+Its phonemes come from espeak-ng (GPL-3.0), carried as a program of its
+own; its source is beside each release of the download, in
+.Pa espeak-ng-1.52.0-source.tar.gz .
+ONNX Runtime is MIT.
+Kokoro's model and voices are Apache-2.0, fetched, not carried.
+For Japanese it carries misaki's word list (Apache-2.0), and fetches
+UniDic (BSD-3-Clause).
+For Mandarin it carries jieba's dictionary and pypinyin's (both MIT).
+.Pa THIRD-PARTY-NOTICES.txt
+in the download has each one's text.

@@ -1,0 +1,7 @@
+/target
+# Notes between sessions stay on each computer, out of the repository.
+/HANDOVER.md
+/HANDOVER.local.md
+# Claude Code's worktrees and local settings, never part of the source.
+/.claude/worktrees/
+/.claude/settings.local.json
