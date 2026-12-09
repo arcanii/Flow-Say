@@ -237,7 +237,7 @@ pub(crate) mod tests {
     use super::*;
 
     /// flow-say-zh's own `pack.json`, as carried in the repository.
-    pub const ZH: &str = include_str!("../packs/flow-say-zh/pack.json");
+    pub const ZH: &str = include_str!("../../packs/flow-say-zh/pack.json");
 
     /// flow-say-zh as found in `folder`, kept for the rest of the run.
     pub fn zh(folder: &Path) -> &'static [Pack] {

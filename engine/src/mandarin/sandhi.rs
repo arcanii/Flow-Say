@@ -17,10 +17,10 @@ use super::posseg::Tagged;
 
 /// Words whose last syllable is said in the neutral tone, misaki's
 /// `must_neural_tone_words`.
-const NEUTRAL: &str = include_str!("../../third_party/misaki/zh_neutral_tone_words.txt");
+const NEUTRAL: &str = include_str!("../../../third_party/misaki/zh_neutral_tone_words.txt");
 /// Words that keep their tones though they'd seem to lose one, its
 /// `must_not_neural_tone_words`.
-const NOT_NEUTRAL: &str = include_str!("../../third_party/misaki/zh_not_neutral_tone_words.txt");
+const NOT_NEUTRAL: &str = include_str!("../../../third_party/misaki/zh_not_neutral_tone_words.txt");
 
 const BU: char = '不';
 const YI: char = '一';

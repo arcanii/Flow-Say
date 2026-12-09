@@ -15,28 +15,23 @@
 //! `-v '?'` lists ([`voices`]). It keeps the people it talks to and says
 //! their names as they're said ([`people`]), and the first time in a
 //! terminal asks how to address the user ([`first`]).
+//!
+//! Kokoro's side of that, from the text to its audio, is the engine,
+//! `flow-say-engine` (`engine/`), which Project Vast's voice helper takes
+//! too; its modules are this crate's as well, by the same names, so a path
+//! such as `flow_say::voices::Blend` is what it always was.
+
+pub use flow_say_engine::{fetch, japanese, mandarin, model, packs, phonemes, place, text, tokens, voices, wav, zip};
 
 pub mod args;
 pub mod commands;
-pub mod fetch;
 pub mod first;
 pub mod handoff;
 pub mod hello;
-pub mod japanese;
-pub mod mandarin;
-pub mod model;
-pub mod packs;
 pub mod people;
-pub mod phonemes;
-pub mod place;
 pub mod play;
 pub mod speech;
 pub mod speechd;
-pub mod text;
-pub mod tokens;
-pub mod voices;
-pub mod wav;
-pub mod zip;
 
 use std::ffi::OsString;
 use std::io::Write;

@@ -423,7 +423,7 @@ own, written in Rust from scratch by reading misaki's for what it does,
 and takes nothing of misaki's code or cutlet's (MIT). The sounds of the
 kana are facts, written out here as a table.
 
-**The steps,** for each piece of the text (`src/japanese/`):
+**The steps,** for each piece of the text (`engine/src/japanese/`):
 
 1. **Normalized** as misaki does it: `〜` or `～` before a digit becomes
    から (a range); the small katakana of Ainu (ㇰ to ㇿ) become their full
@@ -521,7 +521,7 @@ written in Rust from scratch by reading misaki, pypinyin (MIT), cn2an
 (MIT) and pinyin-to-ipa (MIT) for what they do, taking none of their code.
 The sounds of initials and finals are facts, written out here as tables.
 
-**The steps,** for each piece of the text (`src/mandarin/`):
+**The steps,** for each piece of the text (`engine/src/mandarin/`):
 
 1. **Numbers** read in Chinese characters before anything else, as
    cn2an's `transform(text, "an2cn")` reads them (`numbers.rs`), in its
@@ -694,7 +694,7 @@ share/                 its data (each pack's, below)
 LICENSE-MIT, LICENSE-APACHE, THIRD-PARTY-NOTICES.txt
 ```
 
-`pack.json`, format 1, as `src/packs.rs` reads it (`packs/flow-say-zh/`
+`pack.json`, format 1, as `engine/src/packs.rs` reads it (`packs/flow-say-zh/`
 is the first):
 
 ```
@@ -832,7 +832,7 @@ Chinese (`zf_001  zh_CN  # 你好！我是一号。`), the English ones their na
 2. **Words with their parts of speech,** jieba's `posseg.lcut`. jieba-rs
    0.11.0 carries Python jieba's model for it (`Jieba::tag`), but its tags
    differed from Python's on about one sentence in five (tried on
-   2026-12-03). So `src/mandarin/posseg.rs` is Python's posseg
+   2026-12-03). So `engine/src/mandarin/posseg.rs` is Python's posseg
    written again: its blocks, its DAG's route through jieba-rs's
    dictionary (`has_word`, `tag`), runs of single characters to its
    Viterbi over the model in the pack's `share/jieba_posseg.txt`, ties
@@ -875,7 +875,7 @@ environment with the user's word (2026-12-03): the same phonemes for
 3,168 of 3,172 lines (152 everyday sentences, 20 for numbers, Latin
 letters, marks, 儿 and the tone rules, and 3,000 lines drawn from
 jieba's dictionary). misaki raised an IndexError on the other four, each
-with 噷 or 呣. `src/mandarin/v11.rs`'s tests keep six of the lines. On
+with 噷 or 呣. `engine/src/mandarin/v11.rs`'s tests keep six of the lines. On
 the Mac, `zf_001`, `af_maple` and `bf_vale` spoke through flow-say to
 WAVs, and the pack's model was fetched from kokoro-onnx's release into a
 pack's `kokoro/` by `--setup`. The user heard `zf_001` aloud ("Sounds

@@ -344,7 +344,7 @@ pub(crate) mod tests {
     /// The pack's model, where the source has it.
     pub(crate) fn model() -> &'static Posseg {
         static MODEL: OnceLock<Posseg> = OnceLock::new();
-        MODEL.get_or_init(|| Posseg::read(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/packs/flow-say-zh/share/jieba_posseg.txt")).unwrap()).unwrap())
+        MODEL.get_or_init(|| Posseg::read(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../packs/flow-say-zh/share/jieba_posseg.txt")).unwrap()).unwrap())
     }
 
     pub(crate) fn jieba() -> &'static Jieba {

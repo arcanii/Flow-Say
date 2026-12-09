@@ -24,7 +24,7 @@ speaks, or with `flow-say --setup`, into `apps/flow-say-zh/kokoro/`.
 of speech (fxsjy/jieba, MIT, its `jieba/posseg/prob_start.py`,
 `prob_trans.py`, `prob_emit.py` and `char_state_tab.py`), written as lines
 by `scripts/posseg_txt.py`, each probability as Python writes it, so
-flow-say's port (`src/mandarin/posseg.rs`) reads the same numbers.
+flow-say's port (`engine/src/mandarin/posseg.rs`) reads the same numbers.
 
 - From jieba 0.42.1 on PyPI, whose wheel's RECORD gives those files'
   SHA-256s (base64) as `tDquvNiyHC1-n2fvrrIsJoNeRwgzVsugwj722aN-uPI`,
@@ -52,7 +52,7 @@ them, each phrase with its first readings, sorted.
 ## Checked
 
 misaki 0.9.4's `ZHG2P(version='1.1')`, run from PyPI with the user's word
-(2026-12-03), and flow-say's v1.1 path (`src/mandarin/v11.rs`) gave the
+(2026-12-03), and flow-say's v1.1 path (`engine/src/mandarin/v11.rs`) gave the
 same phonemes for 3,168 of 3,172 lines: 152 everyday sentences, 20
 written for numbers, Latin letters, marks, 儿 and the tone rules, and
 3,000 lines drawn at random from jieba's dictionary. misaki raised an

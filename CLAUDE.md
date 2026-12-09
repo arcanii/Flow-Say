@@ -81,6 +81,18 @@ The release script's `lib`, `libexec` and `share` copied into
 
 ## How it's laid out
 
+- A workspace of two crates at one version (`[workspace.package]`): the
+  program, `flow-say` (the root, `src/`), and its engine,
+  `flow-say-engine` (`engine/src/`): Kokoro's side, from the text to its
+  audio, without the program's flags, people, playing or
+  speech-dispatcher, so without flow-sdk. `say`'s `lib.rs` hands the
+  engine's modules on by their own names (`flow_say::voices` is the
+  engine's `voices`). The engine reads `third_party/` and `packs/` from
+  the root. Project Vast's voice helper (`apps/vast-voice`,
+  arcanii/Project_Vast) depends on the engine alone, pinned by a git rev
+  of this repository, and says `flow_say_engine::VERSION` as the
+  Flow-Say it carries: a change to the engine's public items is a change
+  to its build too.
 - `src/bin/say.rs` and `src/bin/flow-say.rs`: each one call into
   `flow_say::main`, so the same program is built under both names
   (flowapp copies programs and makes no links).
@@ -129,13 +141,13 @@ The release script's `lib`, `libexec` and `share` copied into
   silence before the model loads, and `LATENCY` waited after the last;
   a silence asked for played as clips of a second at most (`rest`).
   `one_at_a_time`: the lock that makes a second `say` wait.
-- `src/text.rs`: the text cut into sentences and clauses at `. ! ? ; :
+- `engine/src/text.rs`: the text cut into sentences and clauses at `. ! ? ; :
   ,` followed by a space (or by kana or a kanji), and at `。！？．、，；：`
   whatever follows, each piece keeping its marks (`Piece`, `Ending`) and
   the closing brackets and quotes right after them (`。」`, `.”`,
   `is_closing`); a blank line ends a sentence. On a beat (`on_beat`), a
   comma cuts with nothing after it too, but not between thousands.
-- `src/japanese/`: Japanese's phonemes, Flow-Say's own (the design's
+- `engine/src/japanese/`: Japanese's phonemes, Flow-Say's own (the design's
   "Japanese"), as misaki's first G2P gave them to Kokoro: `normalized`
   (misaki's normalizing, NFKC), `numbers` (read in hiragana),
   `Japanese::found` (UniDic's words through lindera, memory-mapped),
@@ -144,7 +156,7 @@ The release script's `lib`, `libexec` and `share` copied into
   `kana` (the kana's sounds and rules), `said` (misaki's spacing) and
   `marks`; all but `found` is tested on words given by hand. `dictionary`:
   lindera's UniDic zip (`ZIP`, pinned), unpacked through a `.part` folder.
-- `src/mandarin/`: Mandarin's phonemes, Flow-Say's own (the design's
+- `engine/src/mandarin/`: Mandarin's phonemes, Flow-Say's own (the design's
   "Mandarin"), as misaki's `legacy_call` gave them to Kokoro: `numbers`
   (cn2an's `an2cn` passes, `read_all`), `marked` (misaki's
   `map_punctuation`), Han runs cut into words by jieba-rs (its dictionary
@@ -155,18 +167,18 @@ The release script's `lib`, `libexec` and `share` copied into
   the words in Latin letters said by espeak-ng's American English, all of
   a `say`'s in one run. `cargo run --example mandarin -- target/home
   <text>` prints a text's phonemes piece by piece.
-- `src/phonemes.rs`: espeak-ng run as a program (`-q --ipa -b 1 -v
+- `engine/src/phonemes.rs`: espeak-ng run as a program (`-q --ipa -b 1 -v
   <lang>`), all of a `say`'s pieces in one run with a line of digits
   (`APART`) before and after each, since espeak-ng writes a line per
   clause and a blank line can't keep pieces apart; where what comes back
   doesn't fit, a run per piece. Its language-switch flags are taken out.
-- `src/tokens.rs`: Kokoro's vocabulary, from `third_party/kokoro/config.json`
+- `engine/src/tokens.rs`: Kokoro's vocabulary, from `third_party/kokoro/config.json`
   (`include_str!`), and runs of at most 510 ids: whole sentences while
   they fit, then clauses, words, and pieces of a word. `growing`, the
   runs a `say` speaks: the first sentence alone, then each run at most
   three times the one before; `clause_first`, the module's, the first
   sentence's first clause alone.
-- `src/voices.rs`: all 54 voices spoken and their languages (`SPOKEN`,
+- `engine/src/voices.rs`: all 54 voices spoken and their languages (`SPOKEN`,
   `Language`, by a name's first letter; `Language::espeak` is none for
   Japanese and Mandarin), `-v '?'`'s lines (`listed`, as the Mac's `say`
   lays its own out: `Language::hello` in each language, `called` the
@@ -177,10 +189,10 @@ The release script's `lib`, `libexec` and `share` copied into
   `.npz` reader (`Npz`, through `zip`, one `.npy` at a time, only the
   voices a blend names); a `Voice`'s style for n ids is row n − 1, a
   blend's its voices' rows times their shares, summed.
-- `src/zip.rs`: a zip's central directory (ZIP64's too), a stored file
+- `engine/src/zip.rs`: a zip's central directory (ZIP64's too), a stored file
   read (`stored`, the voices) or unpacked, deflated through miniz_oxide,
   its CRC-32 checked (`unpack`, UniDic's).
-- `src/model.rs`: ONNX Runtime loaded by its full path (`ort::init_from`,
+- `engine/src/model.rs`: ONNX Runtime loaded by its full path (`ort::init_from`,
   `load-dynamic`), once a process (`Runtime`, `Model::open` for each model),
   a run ended from another thread by a `Stopper` (run options' terminate), on Windows with `lib\` looked in first for the Visual
   C++ runtime it needs, which the download carries there (`look_beside`,
@@ -188,12 +200,12 @@ The release script's `lib`, `libexec` and `share` copied into
   `.cargo/config.toml`), the model's inputs named as it says it takes
   them, and the audio trimmed of its silent ends (`trimmed`) with pauses
   between runs (`pause`).
-- `src/fetch.rs`: Kokoro's two files (`MODEL`, `VOICES`: names, sizes and
+- `engine/src/fetch.rs`: Kokoro's two files (`MODEL`, `VOICES`: names, sizes and
   SHA-256s; UniDic's zip is `japanese::dictionary::ZIP`), each from its
   release (`source`), fetched with ureq into `.part`, checked, renamed into place,
   taken up again with a range, redirects followed by hand and only to
   GitHub's hosts over https (`Hosts`); tested against a local server.
-- `src/place.rs`: where its parts and files are: `FLOW_SAY_HOME`, beside
+- `engine/src/place.rs`: where its parts and files are: `FLOW_SAY_HOME`, beside
   its canonical path, or flowapp's folder at `installed.json`'s version;
   the locks (`Place::lock`, `Place::fetching`, held with `hold`) and
   `people.json` are in the files' folder.
@@ -201,13 +213,15 @@ The release script's `lib`, `libexec` and `share` copied into
   `--who`, `--people` and `--forget`, and `People::parts`: a name in the
   text put as it's said, a respelling among the words or IPA as a part
   of its own.
-- `src/first.rs`: the first time and `--setup`: Kokoro's files fetched
-  with a line for each and a progress line (`fetched`), or on a thread
-  while the user is asked how to address them (`Fetching`, `ask_name`),
-  then their name spoken until it sounds right (`sounds_right`); and
-  UniDic for a Japanese voice (`dictionary`), fetched then unpacked with
-  the fetching lock held.
-- `src/wav.rs`: the WAV's header and 16-bit samples, and `is_named`
+- `src/first.rs`: the first time and `--setup`: the user asked how to
+  address them (`ask_name`) while Kokoro's files are fetched, then their
+  name spoken until it sounds right (`sounds_right`).
+- `engine/src/first.rs`: Kokoro's files fetched with a line for each and
+  a progress line (`fetched`), or on a thread while the user is asked
+  something (`Fetching`); and UniDic for a Japanese voice (`dictionary`),
+  fetched then unpacked with the fetching lock held. `say`'s `first`
+  hands these on by the same names.
+- `engine/src/wav.rs`: the WAV's header and 16-bit samples, and `is_named`
   (`.wav` in any case).
 - `scripts/try-first-time.py`: the first time in a pty, a local server
   standing in for GitHub, each answer typed once its question shows.

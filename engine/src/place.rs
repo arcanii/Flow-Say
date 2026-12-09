@@ -71,7 +71,7 @@ impl Place {
         self.files.join("fetching.lock")
     }
 
-    /// The people it talks to ([`crate::people`]).
+    /// The people `say` talks to (its `people`).
     pub fn people(&self) -> PathBuf {
         self.files.join("people.json")
     }

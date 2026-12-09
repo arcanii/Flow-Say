@@ -21,10 +21,10 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 /// pypinyin's phrases: each a list of its characters' readings.
-const PHRASES: &str = include_str!("../../third_party/pypinyin/phrases_dict.json");
+const PHRASES: &str = include_str!("../../../third_party/pypinyin/phrases_dict.json");
 /// pypinyin's characters, by their code points: their readings, the first
 /// the one said.
-const CHARACTERS: &str = include_str!("../../third_party/pypinyin/pinyin_dict.json");
+const CHARACTERS: &str = include_str!("../../../third_party/pypinyin/pinyin_dict.json");
 
 /// misaki's own phrases, loaded over the others by its v1.1 frontend
 /// (`ZHFrontend.phrases_dict`, Apache-2.0), in the notation it gives them,

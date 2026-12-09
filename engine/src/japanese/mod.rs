@@ -22,7 +22,7 @@ use lindera::segmenter::Segmenter;
 
 /// misaki's word list (Apache-2.0, `third_party/misaki/`): words said as one
 /// where they're found side by side.
-const WORDS: &str = include_str!("../../third_party/misaki/ja_words.txt");
+const WORDS: &str = include_str!("../../../third_party/misaki/ja_words.txt");
 
 fn words_list() -> &'static HashSet<&'static str> {
     static LIST: OnceLock<HashSet<&'static str>> = OnceLock::new();

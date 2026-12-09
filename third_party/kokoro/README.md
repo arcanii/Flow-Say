@@ -7,7 +7,7 @@ at revision `f3ff3571791e39611d31c381e3a41a3af07b4987` (2025-04-10),
 - SHA-256 `5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f`,
   2,351 bytes, kept byte for byte.
 - Its `vocab` (114 phonemes, stress and length marks, punctuation and the
-  space, ids 1 to 177) is what Flow-Say reads (`src/tokens.rs`, with
+  space, ids 1 to 177) is what Flow-Say reads (`engine/src/tokens.rs`, with
   `include_str!`). It's the same vocabulary kokoro-onnx 0.6.1 carries.
 - Kokoro-82M is Apache-2.0 (the license's text is LICENSE-APACHE at the top
   of this repository). The download's THIRD-PARTY-NOTICES.txt names it.
@@ -22,12 +22,12 @@ Face at revision `01e7505bd6a7a2ac4975463114c3a7650a9f7218` (2025-03-04),
 - Its `vocab` has 171 symbols, every id it shares with v1.0's the same:
   bopomofo, misaki's characters for Mandarin's finals, the tone digits,
   `/` and `R` added, and v1.0's Mandarin symbols (`ɚ ɤ ɥ ɻ ꭧ` and the tone
-  arrows) left out (`src/tokens.rs`, `Vocabulary::V11Zh`).
+  arrows) left out (`engine/src/tokens.rs`, `Vocabulary::V11Zh`).
 - Kokoro-82M-v1.1-zh is Apache-2.0, as v1.0 is.
 
 The models and voices themselves aren't carried: `say` fetches v1.0's the
 first time it speaks, and a pack's the first time one of its voices does
-(`src/fetch.rs`, DESIGN.md).
+(`engine/src/fetch.rs`, DESIGN.md).
 
 ## Updating
 

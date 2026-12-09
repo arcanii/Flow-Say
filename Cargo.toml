@@ -1,11 +1,28 @@
-[package]
-name = "flow-say"
-description = "Flow's say: text spoken in Kokoro's voices, with the Mac's flags, and a skill for Flow's assistant"
+# Flow-Say is two crates: the program, `say` (this package, at the root,
+# so the release scripts and flowapp find it as before), and its engine,
+# `flow-say-engine` (`engine/`): Kokoro's model, voices and phonemes, which
+# Project Vast's voice helper takes too. They're released together, at one
+# version. Both are the default members, so `cargo test` and `cargo clippy`
+# go over both.
+[workspace]
+members = [".", "engine"]
+default-members = [".", "engine"]
+
+[workspace.package]
 version = "0.1.5"
 edition = "2021"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/arcanii/Flow-Say"
+
+[package]
+name = "flow-say"
+description = "Flow's say: text spoken in Kokoro's voices, with the Mac's flags, and a skill for Flow's assistant"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 publish = false
 
 [lib]
@@ -23,37 +40,15 @@ name = "flow-say"
 path = "src/bin/flow-say.rs"
 
 [dependencies]
-# Kokoro's model and voices fetched from GitHub the first time: rustls with
-# its own roots, and no gzip, so a range and a length are the file's own bytes.
-ureq = { version = "3", default-features = false, features = ["rustls"] }
-sha2 = "0.10"
+# Kokoro's model, voices and phonemes (`engine/`).
+flow-say-engine = { path = "engine" }
 # flowapp's folder, found as Flow finds it (config_dir()/flow-terminal/apps).
 dirs = "6"
 serde_json = "1"
-# ONNX Runtime, loaded as the program runs from the download's lib/ by its
-# full path (Windows 11 has an older onnxruntime.dll of its own). The library
-# is Microsoft's own release at the version this ort is made for (1.31.0),
-# pinned by SHA-256 in third_party/onnxruntime/README.md. Without the
-# default api-31, any ONNX Runtime from 1.17 would load.
-ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic"] }
 # Speaking aloud through the SDK's own sound (cpal on the Mac and Windows,
 # ALSA's library loaded as it runs on Linux), at the same tag as Flow and
 # Flow-Utils take it; move them together.
 flow-sdk = { git = "https://github.com/arcanii/Flow-SDK", tag = "v0.1.3", features = ["audio"] }
-
-# Japanese's words and their pronunciations from UniDic 2.1.2 as lindera
-# builds it, fetched the first time a Japanese voice speaks and read
-# memory-mapped (DESIGN.md, "Japanese"). 6.2.0, since 7.0 was eight days old
-# when it was chosen; without its defaults, no dictionary is built in.
-lindera = { version = "=6.2.0", default-features = false, features = ["mmap"] }
-# NFKC for Japanese, as misaki normalizes it; lindera's url builds it in.
-icu_normalizer = "2"
-# The dictionary's zip inflated; flow-sdk builds it in already.
-miniz_oxide = "0.8"
-# Mandarin's words, as Python jieba's lcut finds them, with its dictionary
-# built in, compressed (DESIGN.md, "Mandarin"). 0.11.0, the newest at
-# least two weeks old.
-jieba-rs = { version = "=0.11.0", default-features = false, features = ["default-dict"] }
 
 # SIGPIPE put back to its default before the Mac's own say is run in this
 # one's place, since Rust's start ignores it and an exec keeps that.

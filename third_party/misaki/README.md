@@ -9,7 +9,7 @@ were trained,
 
 - SHA-256 `a93a8e8aee24db307a32becb8bf01c4c2908ecf37e6c91f7a705fafdfeba67ff`,
   1,921,140 bytes, 147,570 words a line each, kept byte for byte.
-- What it's for (`src/japanese/mod.rs`, with `include_str!`): words UniDic
+- What it's for (`engine/src/japanese/mod.rs`, with `include_str!`): words UniDic
   finds side by side are said as one, with no space between them, where
   what they make is in the list, as misaki's first G2P says them. The
   spaces are part of what Kokoro heard (DESIGN.md, "Japanese").
@@ -24,7 +24,7 @@ were trained,
 `must_not_neural_tone_words` (`misaki/tone_sandhi.py`, from misaki 0.9.4 on
 PyPI, Apache-2.0, which has them from PaddleSpeech's, Apache-2.0 too),
 written one word a line, sorted, for v1.1-zh's tone rules
-(`src/mandarin/sandhi.rs`, with `include_str!`; DESIGN.md, "Packs").
+(`engine/src/mandarin/sandhi.rs`, with `include_str!`; DESIGN.md, "Packs").
 
 - SHA-256 `3f1e242ec4de7988836bd83751970f6eb7ba84a343288315b12b892d59a3eea0`
   (2,919 bytes) and

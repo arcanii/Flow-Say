@@ -373,7 +373,7 @@ pub(crate) mod tests {
     pub(crate) fn read(piece: &str) -> String {
         static MANDARIN: OnceLock<Mandarin> = OnceLock::new();
         let mandarin = MANDARIN.get_or_init(|| {
-            let share = Path::new(env!("CARGO_MANIFEST_DIR")).join("packs/flow-say-zh/share");
+            let share = Path::new(env!("CARGO_MANIFEST_DIR")).join("../packs/flow-say-zh/share");
             Mandarin::load(&share, Espeak::new(Path::new("espeak-ng"), Path::new("."))).unwrap()
         });
         let mut english = Vec::new();

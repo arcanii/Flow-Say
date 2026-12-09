@@ -9,7 +9,7 @@
 //! voice by them. A blank line ends a sentence too, marked or not, so a
 //! list or a heading isn't run into what follows; a single line break is a
 //! space, as a wrapped paragraph's are. On a beat (`[[beat 1000]]`,
-//! [`crate::commands`]) a comma cuts with nothing after it too, so
+//! `say`'s `commands`) a comma cuts with nothing after it too, so
 //! `1,2,3` is three pieces, three beats, but not one between thousands
 //! (`1,000`).
 

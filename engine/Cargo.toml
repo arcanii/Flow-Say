@@ -1,0 +1,38 @@
+[package]
+name = "flow-say-engine"
+description = "Flow-Say's engine: text spoken in Kokoro's voices through ONNX Runtime, with espeak-ng's, Japanese's and Mandarin's phonemes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+# Kokoro's model and voices fetched from GitHub the first time: rustls with
+# its own roots, and no gzip, so a range and a length are the file's own bytes.
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+sha2 = "0.10"
+# flowapp's folder, found as Flow finds it (config_dir()/flow-terminal/apps).
+dirs = "6"
+serde_json = "1"
+# ONNX Runtime, loaded as the program runs from the download's lib/ by its
+# full path (Windows 11 has an older onnxruntime.dll of its own). The library
+# is Microsoft's own release at the version this ort is made for (1.31.0),
+# pinned by SHA-256 in third_party/onnxruntime/README.md. Without the
+# default api-31, any ONNX Runtime from 1.17 would load.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic"] }
+
+# Japanese's words and their pronunciations from UniDic 2.1.2 as lindera
+# builds it, fetched the first time a Japanese voice speaks and read
+# memory-mapped (DESIGN.md, "Japanese"). 6.2.0, since 7.0 was eight days old
+# when it was chosen; without its defaults, no dictionary is built in.
+lindera = { version = "=6.2.0", default-features = false, features = ["mmap"] }
+# NFKC for Japanese, as misaki normalizes it; lindera's url builds it in.
+icu_normalizer = "2"
+# The dictionary's zip inflated.
+miniz_oxide = "0.8"
+# Mandarin's words, as Python jieba's lcut finds them, with its dictionary
+# built in, compressed (DESIGN.md, "Mandarin"). 0.11.0, the newest at
+# least two weeks old.
+jieba-rs = { version = "=0.11.0", default-features = false, features = ["default-dict"] }

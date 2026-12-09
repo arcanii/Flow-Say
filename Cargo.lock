@@ -488,10 +488,19 @@ name = "flow-say"
 version = "0.1.5"
 dependencies = [
  "dirs",
+ "flow-say-engine",
  "flow-sdk",
+ "libc",
+ "serde_json",
+]
+
+[[package]]
+name = "flow-say-engine"
+version = "0.1.5"
+dependencies = [
+ "dirs",
  "icu_normalizer",
  "jieba-rs",
- "libc",
  "lindera",
  "miniz_oxide",
  "ort",

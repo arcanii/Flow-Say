@@ -248,8 +248,16 @@ impl Maker for Unready {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::place::tests::real;
     use crate::text::Ending;
+
+    /// A folder laid out as the download and its files are, with the real
+    /// espeak-ng, ONNX Runtime, model and voices, named by `FLOW_SAY_MODEL`,
+    /// as the engine's tests find it: the tests that use them run only
+    /// where it's given.
+    fn real() -> Option<Place> {
+        let folder = std::path::PathBuf::from(std::env::var_os("FLOW_SAY_MODEL").filter(|folder| !folder.is_empty())?);
+        Some(Place { parts: folder.clone(), files: folder })
+    }
 
     #[test]
     fn a_runs_audio_ends_soon_after_whats_heard_of_it_faded_out() {

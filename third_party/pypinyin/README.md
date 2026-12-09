@@ -17,7 +17,7 @@ and the same for `pinyin_dict.json`.
   with commas between, the first the one said (`"34892": "xíng,háng,…"`,
   行).
 - Both are kept byte for byte.
-- What they're for (`src/mandarin/pinyin.rs`, with `include_str!`): each
+- What they're for (`engine/src/mandarin/pinyin.rs`, with `include_str!`): each
   of jieba's words is cut into the dictionary's phrases, longest first,
   and read as pypinyin's `lazy_pinyin` reads it, which is what misaki gave
   Kokoro's Mandarin voices (DESIGN.md, "Mandarin"). These are pypinyin's

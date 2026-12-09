@@ -2,7 +2,7 @@
 
 Flow-Say gives Kokoro its phonemes with espeak-ng: `espeak-ng -q --ipa`,
 the text on its standard input and the IPA on its standard output
-(`src/phonemes.rs`). The download carries it as `libexec/espeak-ng`, with
+(`engine/src/phonemes.rs`). The download carries it as `libexec/espeak-ng`, with
 its data in `share/espeak-ng-data/`, out of the tabs' PATH.
 
 - **espeak-ng 1.52.0** (2024-12-12), the newest release on 2026-11-16, from

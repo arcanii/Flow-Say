@@ -31,7 +31,7 @@ pub fn bytes(samples: &[f32], rate: u32) -> Vec<u8> {
 }
 
 /// Whether `-o` names a WAV, the one kind of file written: `.wav` in any
-/// case. On the Mac, the others go to its own `say` (`crate::handoff`).
+/// case. On the Mac, the others go to its own `say` (`say`'s `handoff`).
 pub fn is_named(path: &Path) -> bool {
     path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("wav"))
 }

@@ -18,8 +18,8 @@ use crate::text::Ending;
 /// The most ids a run may hold.
 pub const MOST: usize = 510;
 
-const CONFIG: &str = include_str!("../third_party/kokoro/config.json");
-const CONFIG_V11_ZH: &str = include_str!("../third_party/kokoro/config-v1.1-zh.json");
+const CONFIG: &str = include_str!("../../third_party/kokoro/config.json");
+const CONFIG_V11_ZH: &str = include_str!("../../third_party/kokoro/config-v1.1-zh.json");
 
 /// A model's vocabulary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
