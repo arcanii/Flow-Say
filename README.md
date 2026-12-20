@@ -61,7 +61,11 @@ say --speech-dispatcher [on | off]                       Linux: Orca's voice, an
   them and `flowapp remove flow-say` takes them away.
 - **It asks how to address you** the first time it speaks in a terminal,
   says hello so you can hear the name, and lets you type how it sounds.
-  `say --person` changes who's at the computer, or adds someone.
+  `say --person` changes who's at the computer, or adds someone. A name
+  typed as IPA between slashes is said that way in every voice; a
+  respelling only in voices that read its letters (kana in Japanese's,
+  Latin letters in all but Japanese's), and the others say the name as
+  it's written.
 - **Japanese** (`jf_alpha`, `jf_gongitsune`, `jf_nezumi`, `jf_tebukuro`,
   `jm_kumo`): the first time one speaks, it fetches UniDic, the dictionary
   Japanese is read with (46 MB, 199 MB unpacked), from lindera's GitHub

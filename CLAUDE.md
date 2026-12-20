@@ -211,8 +211,9 @@ The release script's `lib`, `libexec` and `share` copied into
   `people.json` are in the files' folder.
 - `src/people.rs`: `people.json` (`People`, `Person`), `--person`,
   `--who`, `--people` and `--forget`, and `People::parts`: a name in the
-  text put as it's said, a respelling among the words or IPA as a part
-  of its own.
+  text put as it's said in the voice's language, a respelling among the
+  words where the language reads its letters (`Script`, so kana never
+  reaches English's espeak-ng) or IPA as a part of its own.
 - `src/first.rs`: the first time and `--setup`: the user asked how to
   address them (`ask_name`) while Kokoro's files are fetched, then their
   name spoken until it sounds right (`sounds_right`).

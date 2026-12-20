@@ -173,6 +173,21 @@ say --version | --help | --flow-say-version
   to say it. A respelling takes the name's place in what espeak-ng is
   given; IPA goes to the model as it is, among espeak-ng's phonemes for
   the words either side.
+- **A respelling in the voice's own letters:** IPA suits every voice,
+  but a respelling is used only by a voice whose language reads every
+  letter in it, and elsewhere the name is said as it's written: Latin
+  letters in every language but Japanese (whose phonemes spell them out
+  a letter at a time; Mandarin's say them in English), Devanagari in
+  espeak-ng's seven (Hindi's own, the others' through Hindi's data),
+  kana in Japanese alone, and Han characters in Japanese and Mandarin,
+  each reading them its own way. espeak-ng says any other script by its
+  name, letter by letter. A name kept as `ミカ` for a Japanese voice was
+  said by an English one as "Japanese letter, Japanese letter" until
+  this rule (found 2026-12-20, when Flow's voice mode read a reply that
+  named the user in an English voice, the language Flow picks by the
+  reply's). Where the longest name on the list has a respelling the
+  voice can't read, it's still the one matched, said as written, so a
+  shorter name inside it isn't said as that other person's.
 - **`say --person <name>`** makes that person the one now, adding them if
   they're new. It speaks nothing. `--said`, `-v` and `-r` given with it
   are kept as theirs (`say --person Mika -v af_nicole`), the voice
@@ -1647,7 +1662,8 @@ As Flow-Utils' and Flow-Phonebook's downloads are made (Flow's CLAUDE.md,
     the program's own;
   - blends: equal parts, the shares given, shares that sum to one, a
     voice it doesn't have refused, and the first voice's language;
-  - cutting sentences and clauses, and putting names as they're said;
+  - cutting sentences and clauses, and putting names as they're said,
+    each respelling only in a language that reads its letters;
   - espeak-ng's output put back together with its marks, from a stand-in
     program that prints fixed IPA (a shell script, so on the Mac and
     Linux; on Windows the real espeak-ng's tests behind `FLOW_SAY_MODEL`

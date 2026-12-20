@@ -101,7 +101,7 @@ mod tests {
         let mut heard = Vec::new();
         let mut out = Vec::new();
         sounds_right(&mut people, &mut "Meeka\n/mˈiːkə/\n\n".as_bytes(), &mut out, |people| {
-            heard.push(people.parts(&greeting(people).unwrap()));
+            heard.push(people.parts(&greeting(people).unwrap(), crate::voices::Language::AmericanEnglish));
             Ok(())
         })
         .unwrap();

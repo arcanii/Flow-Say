@@ -4,8 +4,9 @@
 //! and rate of their own, one of them the person at the computer now.
 //! Names are the user's own and go nowhere but this file. A name in the
 //! text is spoken as it's said ([`People::parts`]), so neither the
-//! assistant nor a script needs to know how to say it. `--person`,
-//! `--who`, `--people` and `--forget` are here.
+//! assistant nor a script needs to know how to say it, by the voices that
+//! can read how it's said. `--person`, `--who`, `--people` and `--forget`
+//! are here.
 
 use std::cmp::Reverse;
 use std::path::Path;
@@ -16,7 +17,7 @@ use serde_json::{json, Value};
 use crate::args;
 use crate::place;
 use crate::printed;
-use crate::voices::Blend;
+use crate::voices::{Blend, Language};
 
 /// The file's format, written in it. A newer one isn't read, so an older
 /// `say` never writes over what it doesn't know.
@@ -27,9 +28,10 @@ pub const FORMAT: u64 = 1;
 pub struct Person {
     /// How the name is written.
     pub name: String,
-    /// How it sounds where that differs: a respelling (`Meeka`), or IPA
-    /// between slashes (`/mˈiːkə/`), which goes to the model as phonemes.
-    /// Empty for as it's written.
+    /// How it sounds where that differs: a respelling (`Meeka`, or `ミカ`
+    /// for a Japanese voice), said by the voices whose language reads its
+    /// letters, or IPA between slashes (`/mˈiːkə/`), which goes to the
+    /// model as phonemes in any voice. Empty for as it's written.
     pub said: String,
     /// One of Kokoro's voices or a blend, empty for the default.
     pub voice: String,
@@ -172,10 +174,14 @@ impl People {
     }
 
     /// `words` with each name on the list that's said otherwise put as
-    /// it's said: whole words, in any case (`MIKA`, `Mika's`, never
-    /// `Mikael`), the longest name first. A respelling takes the name's
-    /// place among the words; IPA is a part of its own.
-    pub fn parts(&self, words: &str) -> Vec<Part> {
+    /// it's said by a voice speaking `language`: whole words, in any case
+    /// (`MIKA`, `Mika's`, never `Mikael`), the longest name first. IPA is
+    /// a part of its own, in any language. A respelling takes the name's
+    /// place among the words where the language reads its letters
+    /// ([`Script::read_in`]); elsewhere the name stays as it's written, so
+    /// a respelling in kana never reaches English's espeak-ng, which says
+    /// each kana as "Japanese letter".
+    pub fn parts(&self, words: &str, language: Language) -> Vec<Part> {
         let mut named: Vec<&Person> = self.people.iter().filter(|person| !person.said.is_empty() && person.said != person.name).collect();
         named.sort_by_key(|person| Reverse(person.name.chars().count()));
         let mut parts = Vec::new();
@@ -196,7 +202,8 @@ impl People {
                             plain.clear();
                             parts.push(Part::Phonemes(phonemes.to_string()));
                         }
-                        None => plain.push_str(&person.said),
+                        None if reads(language, &person.said) => plain.push_str(&person.said),
+                        None => plain.push_str(&words[at..at + length]),
                     }
                     at += length;
                     continue 'words;
@@ -227,6 +234,60 @@ fn matched(text: &str, name: &str) -> Option<usize> {
 /// The IPA in a `said` given between slashes.
 pub fn ipa(said: &str) -> Option<&str> {
     said.trim().strip_prefix('/')?.strip_suffix('/').map(str::trim).filter(|phonemes| !phonemes.is_empty())
+}
+
+/// Whether a voice speaking `language` reads `said`, a respelling: every
+/// letter in it in a script the language reads. Spaces, marks and digits
+/// are anyone's.
+fn reads(language: Language, said: &str) -> bool {
+    said.chars().filter_map(Script::of).all(|script| script.read_in(language))
+}
+
+/// The script a letter is written in, as far as Kokoro's languages read
+/// them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Script {
+    Latin,
+    Devanagari,
+    Kana,
+    Han,
+    /// Greek, Cyrillic, Hangul and the rest.
+    Other,
+}
+
+impl Script {
+    /// `c`'s script, or none where it isn't a letter.
+    fn of(c: char) -> Option<Self> {
+        if !c.is_alphabetic() {
+            return None;
+        }
+        Some(match c {
+            'A'..='Z' | 'a'..='z' | '\u{C0}'..='\u{24F}' | '\u{1E00}'..='\u{1EFF}' => Self::Latin,
+            '\u{900}'..='\u{97F}' => Self::Devanagari,
+            '\u{3041}'..='\u{30FF}' | '\u{31F0}'..='\u{31FF}' | '\u{FF66}'..='\u{FF9F}' => Self::Kana,
+            '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}' | '\u{F900}'..='\u{FAFF}' => Self::Han,
+            _ => Self::Other,
+        })
+    }
+
+    /// Whether `language`'s phonemes read it as words. Latin letters are
+    /// every language's but Japanese's, which spells them out a letter at
+    /// a time (Mandarin's says them in English); Devanagari espeak-ng's,
+    /// Hindi's own and the rest's through Hindi, whose data it carries;
+    /// kana Japanese's alone; and Han characters Japanese's and
+    /// Mandarin's, each reading them its own way. espeak-ng says any
+    /// other script by its name, letter by letter (`ミカ` in English is
+    /// "Japanese letter, Japanese letter"), or not at all, and Japanese's
+    /// and Mandarin's phonemes leave it out.
+    fn read_in(self, language: Language) -> bool {
+        match self {
+            Self::Latin => language != Language::Japanese,
+            Self::Devanagari => language.espeak().is_some(),
+            Self::Kana => language == Language::Japanese,
+            Self::Han => matches!(language, Language::Japanese | Language::Mandarin),
+            Self::Other => false,
+        }
+    }
 }
 
 /// A rate as JSON: whole where it's whole, so 0 reads as 0.
@@ -399,13 +460,38 @@ mod tests {
         assert_eq!(listed(&people), "  Mika (said Meeka), af_heart:70+af_nicole:30\n* Sam, 200 words a minute");
     }
 
+    /// Every language Kokoro v1.0 speaks.
+    const LANGUAGES: [Language; 9] = [
+        Language::AmericanEnglish,
+        Language::BritishEnglish,
+        Language::Spanish,
+        Language::French,
+        Language::Hindi,
+        Language::Italian,
+        Language::Japanese,
+        Language::BrazilianPortuguese,
+        Language::Mandarin,
+    ];
+
+    /// Mika, said as `said`.
+    fn said(said: &str) -> People {
+        let mut people = People::default();
+        people.choose("Mika", Some(said), None, None);
+        people
+    }
+
+    /// The languages in which `people` put Mika as `said` among the words.
+    fn reading(people: &People, said: &str) -> Vec<Language> {
+        LANGUAGES.into_iter().filter(|language| people.parts("Thanks, Mika.", *language) == [Part::Words(format!("Thanks, {said}."))]).collect()
+    }
+
     #[test]
     fn a_name_in_the_text_is_put_as_its_said_in_whole_words_in_any_case() {
-        let people = mika();
-        assert_eq!(people.parts("Thanks, MIKA. Mika's turn, not Mikael's."), [Part::Words("Thanks, Meeka. Meeka's turn, not Mikael's.".into())]);
-        assert_eq!(people.parts("Mika"), [Part::Words("Meeka".into())]);
-        assert_eq!(People::default().parts("Mika"), [Part::Words("Mika".into())]);
-        assert!(people.parts(" ").is_empty());
+        let (people, english) = (mika(), Language::AmericanEnglish);
+        assert_eq!(people.parts("Thanks, MIKA. Mika's turn, not Mikael's.", english), [Part::Words("Thanks, Meeka. Meeka's turn, not Mikael's.".into())]);
+        assert_eq!(people.parts("Mika", english), [Part::Words("Meeka".into())]);
+        assert_eq!(People::default().parts("Mika", english), [Part::Words("Mika".into())]);
+        assert!(people.parts(" ", english).is_empty());
     }
 
     #[test]
@@ -413,9 +499,58 @@ mod tests {
         let mut people = People::default();
         people.choose("Ann", Some("/ˈæn/"), None, None);
         people.choose("Mary Ann", Some("/mˈɛɹi ˈæn/"), None, None);
-        assert_eq!(people.parts("Hello, Mary Ann and Ann."), [Part::Words("Hello, ".into()), Part::Phonemes("mˈɛɹi ˈæn".into()), Part::Words(" and ".into()), Part::Phonemes("ˈæn".into()), Part::Words(".".into())]);
+        assert_eq!(people.parts("Hello, Mary Ann and Ann.", Language::AmericanEnglish), [Part::Words("Hello, ".into()), Part::Phonemes("mˈɛɹi ˈæn".into()), Part::Words(" and ".into()), Part::Phonemes("ˈæn".into()), Part::Words(".".into())]);
         assert_eq!(ipa(" /mˈiːkə/ "), Some("mˈiːkə"));
         assert_eq!(ipa("Meeka"), None);
         assert_eq!(ipa("//"), None);
+    }
+
+    #[test]
+    fn a_name_said_in_ipa_is_said_so_in_every_language() {
+        let people = said("/mˈiːkə/");
+        for language in LANGUAGES {
+            assert_eq!(people.parts("Thanks, Mika.", language), [Part::Words("Thanks, ".into()), Part::Phonemes("mˈiːkə".into()), Part::Words(".".into())], "{language:?}");
+        }
+    }
+
+    #[test]
+    fn a_respelling_in_latin_letters_is_said_in_every_language_but_japanese() {
+        let people = mika();
+        assert_eq!(reading(&people, "Meeka"), LANGUAGES.into_iter().filter(|language| *language != Language::Japanese).collect::<Vec<_>>());
+        // Japanese would spell either out a letter at a time, so it spells
+        // the name as it's written.
+        assert_eq!(people.parts("Thanks, Mika.", Language::Japanese), [Part::Words("Thanks, Mika.".into())]);
+        assert_eq!(reading(&said("Méeka"), "Méeka").len(), 8);
+    }
+
+    #[test]
+    fn a_respelling_in_kana_is_said_by_a_japanese_voice_and_the_others_say_the_name_as_its_written() {
+        let people = said("ミカ");
+        assert_eq!(reading(&people, "ミカ"), [Language::Japanese]);
+        assert_eq!(people.parts("Thanks, Mika. MIKA's here.", Language::AmericanEnglish), [Part::Words("Thanks, Mika. MIKA's here.".into())]);
+        assert_eq!(people.parts("Thanks, Mika.", Language::Mandarin), [Part::Words("Thanks, Mika.".into())]);
+        assert_eq!(reading(&said("みか"), "みか"), [Language::Japanese]);
+    }
+
+    #[test]
+    fn a_respelling_is_said_only_in_a_language_that_reads_every_letter_of_it() {
+        // Han characters are Japanese's and Mandarin's; Devanagari espeak-ng
+        // reads in each of its languages, through Hindi's data.
+        assert_eq!(reading(&said("美香"), "美香"), [Language::Japanese, Language::Mandarin]);
+        assert_eq!(reading(&said("मीका"), "मीका"), [Language::AmericanEnglish, Language::BritishEnglish, Language::Spanish, Language::French, Language::Hindi, Language::Italian, Language::BrazilianPortuguese]);
+        // Nobody reads Cyrillic, nor kana among Latin letters.
+        assert!(reading(&said("Мика"), "Мика").is_empty());
+        assert!(reading(&said("Mika-ちゃん"), "Mika-ちゃん").is_empty());
+        // Spaces, marks and digits are anyone's.
+        assert_eq!(reading(&said("Mee-ka 2"), "Mee-ka 2").len(), 8);
+        assert_eq!(reading(&said("ミカ・2"), "ミカ・2"), [Language::Japanese]);
+    }
+
+    #[test]
+    fn a_longer_name_whose_respelling_isnt_read_still_wins_over_a_shorter_one() {
+        let mut people = mika();
+        people.choose("Mika Tanaka", Some("ミカ・タナカ"), None, None);
+        assert_eq!(people.parts("Mika Tanaka and Mika.", Language::AmericanEnglish), [Part::Words("Mika Tanaka and Meeka.".into())]);
+        assert_eq!(people.parts("Mika Tanaka and Mika.", Language::Japanese), [Part::Words("ミカ・タナカ and Mika.".into())]);
     }
 }

@@ -332,6 +332,8 @@ impl Phonemizer {
 /// the voice's language and the model's vocabulary.
 struct Speaker {
     phonemizer: Phonemizer,
+    /// The blend's language, which the names' respellings are read in.
+    language: Language,
     style: Voice,
     model: Model,
     vocabulary: Vocabulary,
@@ -344,7 +346,7 @@ impl Speaker {
         let phonemizer = Phonemizer::load(place, blend)?;
         let style = voices::read(&kokoro.folder.join(kokoro.voices.name), blend).map_err(|why| format!("{}: {why}", kokoro.voices.name))?;
         let model = Model::load(&place.library(), &kokoro.folder.join(kokoro.model.name)).map_err(|failed| failed.0)?;
-        Ok(Self { phonemizer, style, model, vocabulary: kokoro.vocabulary, speed: model::speed(rate) })
+        Ok(Self { phonemizer, language: blend.language(), style, model, vocabulary: kokoro.vocabulary, speed: model::speed(rate) })
     }
 
     /// `text` spoken, its sounds handed to `each` one at a time as they're
@@ -365,7 +367,7 @@ impl Speaker {
         // Every part's pieces go to espeak-ng in the one run.
         let phonemizer = &self.phonemizer;
         let all: Vec<Piece> = cut.iter().flatten().cloned().collect();
-        let phonemes = phonemes_of(&all, people, |words| phonemizer.phonemes(words))?;
+        let phonemes = phonemes_of(&all, people, self.language, |words| phonemizer.phonemes(words))?;
         let steps = steps(self.vocabulary, &parts, &cut, phonemes);
         if !steps.iter().any(Step::speaks) {
             return Err("nothing to say".into());
@@ -377,17 +379,18 @@ impl Speaker {
 }
 
 /// `text`'s runs, its phonemes `phonemizer`'s in `vocabulary`'s ids: cut
-/// into pieces, the names on `people`'s list said as they're said, and put
-/// in runs as they grow, the first clause alone ([`tokens::clause_first`]),
-/// as speech-dispatcher's module speaks ([`crate::speechd`]). Nothing
+/// into pieces, the names on `people`'s list said as they're said in
+/// `language` (the blend's), and put in runs as they grow, the first
+/// clause alone ([`tokens::clause_first`]), as speech-dispatcher's module
+/// speaks ([`crate::speechd`]). Nothing
 /// between `[[ ]]` is a command here, as a screen reader reads what's on a
 /// screen.
-pub(crate) fn runs_of(phonemizer: &Phonemizer, vocabulary: Vocabulary, text: &str, people: &People) -> Result<Vec<Run>, String> {
+pub(crate) fn runs_of(phonemizer: &Phonemizer, vocabulary: Vocabulary, language: Language, text: &str, people: &People) -> Result<Vec<Run>, String> {
     let mut pieces = text::pieces(text);
     for piece in &mut pieces {
         piece.marks = phonemizer.marks(&piece.marks);
     }
-    let phonemes = phonemes_of(&pieces, people, |words| phonemizer.phonemes(words))?;
+    let phonemes = phonemes_of(&pieces, people, language, |words| phonemizer.phonemes(words))?;
     Ok(tokens::clause_first(vocabulary, &said(&pieces, &phonemes)))
 }
 
@@ -434,11 +437,11 @@ fn steps(vocabulary: Vocabulary, parts: &[commands::Part], cut: &[Vec<Piece>], p
     steps
 }
 
-/// Each piece's phonemes, the names on the list put as they're said: the
-/// pieces' words go to `espeak` all at once, a line each, and a name's IPA
-/// goes in among them as it is.
-fn phonemes_of(pieces: &[Piece], people: &People, espeak: impl FnOnce(&[&str]) -> Result<Vec<String>, String>) -> Result<Vec<String>, String> {
-    let parts: Vec<Vec<Part>> = pieces.iter().map(|piece| people.parts(&piece.words)).collect();
+/// Each piece's phonemes, the names on the list put as they're said in
+/// `language`: the pieces' words go to `espeak` all at once, a line each,
+/// and a name's IPA goes in among them as it is.
+fn phonemes_of(pieces: &[Piece], people: &People, language: Language, espeak: impl FnOnce(&[&str]) -> Result<Vec<String>, String>) -> Result<Vec<String>, String> {
+    let parts: Vec<Vec<Part>> = pieces.iter().map(|piece| people.parts(&piece.words, language)).collect();
     let words: Vec<&str> = parts
         .iter()
         .flatten()
@@ -628,7 +631,7 @@ mod tests {
         people.choose("Ann", Some("/ˈæn/"), None, None);
         let pieces = pieces("Thanks, Mika. Ann is here, Ann.");
         let mut asked = Vec::new();
-        let phonemes = phonemes_of(&pieces, &people, |words| {
+        let phonemes = phonemes_of(&pieces, &people, Language::AmericanEnglish, |words| {
             asked = words.iter().map(|words| words.to_string()).collect();
             shouted(words)
         })
@@ -638,11 +641,31 @@ mod tests {
     }
 
     #[test]
+    fn a_name_respelled_in_kana_goes_to_englishs_espeak_as_its_written() {
+        let mut people = People::default();
+        people.choose("Mika", Some("ミカ"), None, None);
+        let pieces = pieces("Thanks, Mika.");
+        let mut asked = Vec::new();
+        phonemes_of(&pieces, &people, Language::AmericanEnglish, |words| {
+            asked = words.iter().map(|words| words.to_string()).collect();
+            shouted(words)
+        })
+        .unwrap();
+        assert_eq!(asked, ["Thanks", "Mika"]);
+        phonemes_of(&pieces, &people, Language::Japanese, |words| {
+            asked = words.iter().map(|words| words.to_string()).collect();
+            shouted(words)
+        })
+        .unwrap();
+        assert_eq!(asked, ["Thanks", "ミカ"]);
+    }
+
+    #[test]
     fn without_names_each_piece_goes_to_espeak_whole() {
         let pieces = pieces("Hello there, world.");
-        let phonemes = phonemes_of(&pieces, &People::default(), shouted).unwrap();
+        let phonemes = phonemes_of(&pieces, &People::default(), Language::AmericanEnglish, shouted).unwrap();
         assert_eq!(phonemes, ["HELLO THERE", "WORLD"]);
-        assert!(phonemes_of(&[], &People::default(), |_| panic!("ran espeak-ng")).unwrap().is_empty());
+        assert!(phonemes_of(&[], &People::default(), Language::AmericanEnglish, |_| panic!("ran espeak-ng")).unwrap().is_empty());
     }
 
     /// The parts' steps, each piece's phonemes its words, as said.

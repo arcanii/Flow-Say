@@ -102,8 +102,8 @@ pub struct Kokoros {
     voice: Option<(String, Voice)>,
     /// Each language's phonemes loaded so far.
     phonemizers: Vec<(String, Phonemizer)>,
-    /// The phonemes and vocabulary of the voice last made ready.
-    speaking: Option<(usize, Vocabulary)>,
+    /// The phonemes, vocabulary and language of the voice last made ready.
+    speaking: Option<(usize, Vocabulary, Language)>,
     made: Made,
 }
 
@@ -158,7 +158,7 @@ impl Kokoros {
                 self.phonemizers.len() - 1
             }
         };
-        self.speaking = Some((at, kokoro.vocabulary));
+        self.speaking = Some((at, kokoro.vocabulary, blend.language()));
         Ok(())
     }
 }
@@ -195,8 +195,8 @@ impl Maker for Kokoros {
         let theirs = people.now().map(|now| now.voice.as_str()).filter(|voice| !voice.is_empty()).map(|voice| (voice, language(voice)));
         let asked = chosen(settings, theirs, |voice| self.here(voice));
         self.ready_for(&asked)?;
-        let (at, vocabulary) = self.speaking.expect("made ready");
-        speech::runs_of(&self.phonemizers[at].1, vocabulary, text, &people)
+        let (at, vocabulary, language) = self.speaking.expect("made ready");
+        speech::runs_of(&self.phonemizers[at].1, vocabulary, language, text, &people)
     }
 
     fn audio(&mut self, run: &Run, settings: &Settings) -> Result<Vec<f32>, String> {
