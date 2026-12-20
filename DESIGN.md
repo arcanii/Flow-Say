@@ -15,7 +15,9 @@ below), is out on all three since 2026-12-04 (the Mac's since
 2026-12-02). 0.1.5, which brings Orca's voice (a speech-dispatcher
 module, so that Orca, and anything else speaking through
 speech-dispatcher on Linux, speaks in Kokoro's voices, below), is out
-for Linux since 2026-12-06, the Mac's and Windows' to follow. Three packs, `flow-say-zh` (Kokoro v1.1-zh's 103 voices),
+on all three since 2026-12-20 (Linux's since 2026-12-06; the Mac's and
+Windows' also say a name's respelling only in a voice that reads its
+letters, below). Three packs, `flow-say-zh` (Kokoro v1.1-zh's 103 voices),
 `flow-say-de` (Thorsten-Voice's German) and `flow-say-hi` (Goonj's
 Hindi, Indian English and Hinglish), are planned (below).
 Flow's BACKLOG.md, "Voices: a `say` app", holds the ask. This doc is the
