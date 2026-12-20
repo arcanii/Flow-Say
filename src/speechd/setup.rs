@@ -271,6 +271,9 @@ fn written(path: &Path, text: &str, executable: bool) -> Result<(), String> {
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(&part, fs::Permissions::from_mode(0o755)).map_err(failed)?;
     }
+    // Windows has no mode to make a file runnable by.
+    #[cfg(not(unix))]
+    let _ = executable;
     fs::rename(&part, path).map_err(failed)
 }
 
