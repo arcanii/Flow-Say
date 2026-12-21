@@ -93,6 +93,11 @@ The release script's `lib`, `libexec` and `share` copied into
   of this repository, and says `flow_say_engine::VERSION` as the
   Flow-Say it carries: a change to the engine's public items is a change
   to its build too.
+- `engine/build.rs`: the version said, `flow_say_engine::VERSION`
+  (`FLOW_SAY_VERSION`): `[workspace.package]`'s, with a patch release's
+  number after it where `[workspace.metadata.flow-say]` gives one
+  (0.1.5.1), which `--flow-say-version` and the module say and the
+  release scripts name the download by (DESIGN.md, "Releasing").
 - `src/bin/say.rs` and `src/bin/flow-say.rs`: each one call into
   `flow_say::main`, so the same program is built under both names
   (flowapp copies programs and makes no links).

@@ -15,6 +15,14 @@ rust-version = "1.95"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/arcanii/Flow-Say"
 
+# A patch release's number, after `version` in what people see (0.1.5.1),
+# for a fix that goes out between versions, as Flow's own patch releases do;
+# back to 0 when `version` goes up. engine/build.rs stamps it into
+# flow_say_engine::VERSION, which `--flow-say-version` says, and the release
+# scripts name the download by it.
+[workspace.metadata.flow-say]
+patch = 1
+
 [package]
 name = "flow-say"
 description = "Flow's say: text spoken in Kokoro's voices, with the Mac's flags, and a skill for Flow's assistant"

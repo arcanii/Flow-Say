@@ -77,6 +77,10 @@ version="$(field version)"
 summary="$(field summary)"
 voices="$(python3 -I -c 'import json, sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))["voices"]))' "$source/pack.json")"
 flow_say="$(cargo pkgid -p flow-say | sed 's/.*[#@]//')"
+# A patch release's number after it (0.1.5.1), as flow-say says it
+# (engine/build.rs).
+patch="$(sed -n '/^\[workspace\.metadata\.flow-say\]/,/^\[/{s/^patch *= *\([0-9][0-9]*\).*/\1/p;}' Cargo.toml)"
+[[ -z "$patch" || "$patch" = 0 ]] || flow_say="$flow_say.$patch"
 summary="$summary (it needs flow-say $flow_say or newer, installed too)"
 echo "$pack $version, for flow-say $flow_say"
 

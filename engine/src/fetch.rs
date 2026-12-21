@@ -315,7 +315,7 @@ fn agent() -> ureq::Agent {
         .http_status_as_error(false)
         .timeout_connect(Some(Duration::from_secs(20)))
         .timeout_recv_response(Some(Duration::from_secs(60)))
-        .user_agent(concat!("flow-say/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("flow-say/", env!("FLOW_SAY_VERSION")))
         .build();
     ureq::Agent::new_with_config(config)
 }

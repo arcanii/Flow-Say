@@ -77,7 +77,7 @@ pub fn main() -> ExitCode {
     let words: Vec<String> = given.iter().map(|word| word.to_string_lossy().into_owned()).collect();
     match args::read(&words) {
         Ok(Asked::Version) => {
-            println!("{name} (Flow-Say) {}", env!("CARGO_PKG_VERSION"));
+            println!("{name} (Flow-Say) {}", flow_say_engine::VERSION);
             ExitCode::SUCCESS
         }
         Ok(Asked::Help) => {

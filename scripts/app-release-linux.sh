@@ -89,6 +89,10 @@ mkdir -p "$out"
 [[ -n "$catalog" ]] || catalog="$out/apps.json"
 [[ -n "$kokoro" ]] || kokoro="$repo/target/home"
 version="$(cargo pkgid -p flow-say | sed 's/.*[#@]//')"
+# A patch release's number after it (0.1.5.1), from Cargo.toml's
+# [workspace.metadata.flow-say], as the programs say it (engine/build.rs).
+patch="$(sed -n '/^\[workspace\.metadata\.flow-say\]/,/^\[/{s/^patch *= *\([0-9][0-9]*\).*/\1/p;}' Cargo.toml)"
+[[ -z "$patch" || "$patch" = 0 ]] || version="$version.$patch"
 espeak_version="$(sed -n 's/^VERSION=//p' scripts/build-espeak-ng.sh)"
 espeak_src="$repo/target/espeak-ng/build/espeak-ng-$espeak_version"
 release_url="https://github.com/$RELEASES/releases/tag/$APP-v$version"

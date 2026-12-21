@@ -29,6 +29,7 @@ pub mod wav;
 pub mod zip;
 
 /// Flow-Say's version, which this engine is released at: `say` and the
-/// engine are one workspace at one version. A program carrying the engine
-/// can say which Flow-Say's voices it speaks.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// engine are one workspace at one version, with a patch release's number
+/// after it where there is one (0.1.5.1, build.rs). A program carrying the
+/// engine can say which Flow-Say's voices it speaks.
+pub const VERSION: &str = env!("FLOW_SAY_VERSION");

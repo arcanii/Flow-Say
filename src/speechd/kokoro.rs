@@ -177,7 +177,7 @@ fn language(voice: &str) -> Option<Language> {
 impl Maker for Kokoros {
     fn ready(&mut self) -> Result<String, String> {
         match Kokoro::v10(&self.place).still_to_fetch() {
-            0 => Ok(format!("flow-say {}: Kokoro's voices", env!("CARGO_PKG_VERSION"))),
+            0 => Ok(format!("flow-say {}: Kokoro's voices", flow_say_engine::VERSION)),
             left => Err(format!("Kokoro's model and voices aren't fetched yet ({} MB): flow-say --setup fetches them", fetch::mb(left))),
         }
     }

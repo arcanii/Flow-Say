@@ -90,6 +90,14 @@ Set-Location -LiteralPath $root
 $id = (cargo pkgid -p flow-say)
 if ($LASTEXITCODE -or -not $id) { throw 'cargo pkgid -p flow-say failed' }
 $version = ($id.Trim() -split '[#@]')[-1]
+# A patch release's number after it (0.1.5.1), from Cargo.toml's
+# [workspace.metadata.flow-say], as the programs say it (engine/build.rs).
+$inPatchTable = $false
+foreach ($line in Get-Content -LiteralPath (Join-Path $root 'Cargo.toml')) {
+    $bare = ($line -split '#')[0].Trim()
+    if ($bare.StartsWith('[')) { $inPatchTable = $bare -eq '[workspace.metadata.flow-say]' }
+    elseif ($inPatchTable -and $bare -match '^patch\s*=\s*(\d+)$' -and [int]$Matches[1] -ne 0) { $version = "$version.$($Matches[1])" }
+}
 $espeakVersion = ((Select-String -LiteralPath (Join-Path $PSScriptRoot 'build-espeak-ng.ps1') -Pattern "^\`$version = '([^']+)'").Matches[0].Groups[1].Value)
 $espeakSrc = Join-Path $root "target\espeak-ng\build\espeak-ng-$espeakVersion"
 $releaseUrl = "https://github.com/$releases/releases/tag/$app-v$version"

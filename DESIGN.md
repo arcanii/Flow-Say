@@ -17,7 +17,10 @@ module, so that Orca, and anything else speaking through
 speech-dispatcher on Linux, speaks in Kokoro's voices, below), is out
 on all three since 2026-12-20 (Linux's since 2026-12-06; the Mac's and
 Windows' also say a name's respelling only in a voice that reads its
-letters, below). Three packs, `flow-say-zh` (Kokoro v1.1-zh's 103 voices),
+letters, below). 0.1.5.1, Linux's alone, brings Linux what the Mac's and
+Windows' 0.1.5 have (the respelling, and the engine as a crate of its
+own); it's a patch release, its fourth number from Cargo.toml's
+`[workspace.metadata.flow-say]` (below). Three packs, `flow-say-zh` (Kokoro v1.1-zh's 103 voices),
 `flow-say-de` (Thorsten-Voice's German) and `flow-say-hi` (Goonj's
 Hindi, Indian English and Hinglish), are planned (below).
 Flow's BACKLOG.md, "Voices: a `say` app", holds the ask. This doc is the
@@ -1652,6 +1655,16 @@ As Flow-Utils' and Flow-Phonebook's downloads are made (Flow's CLAUDE.md,
   (a 15 MB tarball, made and tried, the programs needing glibc 2.30,
   espeak-ng 2.29 and ONNX Runtime 2.28 with libstdc++, the one part that
   asks for it).
+- **A patch release** (from 0.1.5.1, 2026-12-21, as Flow has them): a
+  fix that goes out between versions, on one system or more, adds a
+  fourth number to the version people see, `patch` under
+  `[workspace.metadata.flow-say]` in the root Cargo.toml, since Cargo's
+  own version holds three numbers alone. `engine/build.rs` stamps it into
+  `flow_say_engine::VERSION`, which `--flow-say-version`, the
+  speech-dispatcher module and the fetch's user agent say, and every
+  release script names the download and its release by it
+  (`flow-say-0.1.5.1-linux-x86_64.tar.gz` on `flow-say-v0.1.5.1`). It goes
+  back to 0 when `version` goes up.
 - Each release, `flow-say-v<version>` in arcanii/Flow-releases
   (`--latest=false`), carries the tarballs and espeak-ng's source. Never
   sign, publish or push without the user's word: publishing the catalog
